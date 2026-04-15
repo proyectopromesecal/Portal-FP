@@ -1,0 +1,15 @@
+option batch abort
+option confirm off
+open sftp://mesahector:Farmacia123@10.70.69.37
+option transfer binary
+
+# Crear directorio remoto si no existe
+call mkdir -p /home/mesahector/mapa-farmacias
+
+# Subir archivos
+put "mapa-farmacias.zip" "/home/mesahector/mapa-farmacias/"
+put "deployment\remote_setup.sh" "/home/mesahector/mapa-farmacias/"
+
+# Cerrar conexi??n
+close
+exit

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Farmacias | PROMESE/CAL</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-brand">
+                    <img src="logo.png" alt="PROMESE/CAL Logo" style="height: 40px; width: auto;">
+                    <span class="brand-name">Portal Farmacias del Pueblo</span>
+                </div>
+                <div class="search-section">
+                    <div class="search-bar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="11" cy="11" r="8" stroke-width="2" />
+                            <path d="M21 21l-4.35-4.35" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        <input type="text" id="pharmaSearch" placeholder="Buscar por nombre, código o IP...">
+                    </div>
+                </div>
+                <div class="nav-actions" style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn btn-primary" id="btnNewPharma">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        Nueva Farmacia
+                    </button>
+                    <button class="btn btn-secondary" id="btnReports">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M3 3v18h18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M18 17V9M13 17v-6M8 17v-3" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        Reportes Estadísticos
+                    </button>
+                    <button class="btn btn-secondary" id="btnAbout"
+                        style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10" stroke-width="2" />
+                            <path d="M12 16v-4M12 8h.01" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        Acerca de
+                    </button>
+                </div>
+            </header>
+
+            <div class="dashboard-body">
+                <!-- Stats Row -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path
+                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5"
+                                    stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Farmacias</h3>
+                            <p class="stat-value" id="stat-total">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon pink">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path
+                                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-2h2v2zm0-4H9V7h2v5z"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Red Claro</h3>
+                            <p class="stat-value" id="stat-claro">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path
+                                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Red Altice</h3>
+                            <p class="stat-value" id="stat-altice">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Layout Grid -->
+                <div class="dashboard-main-grid">
+                    <!-- Left Column: Map -->
+                    <div class="card map-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Mapa de Cobertura</h2>
+                            <div class="card-actions">
+                                <span class="badge">Nacional</span>
+                            </div>
+                        </div>
+                        <div id="map"></div>
+                    </div>
+
+                    <!-- Right Column: Table -->
+                    <div class="card table-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Listado de Farmacias</h2>
+                        </div>
+                        <div class="table-container">
+                            <table id="mgmtTable">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Dirección IP / ISP</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mgmtTableBody">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-controls" id="paginationControls"
+                            style="padding: 1rem; display: flex; justify-content: center; gap: 0.5rem; border-top: 1px solid var(--border);">
+                            <!-- Dynamic pagination -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for New/Edit Pharmacy -->
+    <div class="modal" id="pharmaModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Registrar Nueva Farmacia</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <form id="addFarmaciaForm" class="form">
+                <div class="form-group">
+                    <label for="nombre">Nombre Comercial</label>
+                    <input type="text" id="nombre" name="nombre" required placeholder="Ej: Pharma Express Centro">
+                </div>
+                <div class="form-group">
+                    <label for="direccion">Dirección Física</label>
+                    <input type="text" id="direccion" name="direccion" required placeholder="Calle 123, Ciudad">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="codigo">Código de Farmacia</label>
+                        <input type="text" id="codigo" name="codigo" placeholder="Ej: F-1234">
+                    </div>
+                    <div class="form-group">
+                        <label for="contacto">Número de Contacto</label>
+                        <input type="text" id="contacto" name="contacto" placeholder="Ej: 809-555-0199">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="categoria">Categoría</label>
+                        <select id="categoria" name="categoria" required class="form-select">
+                            <option value="">Seleccione una categoría</option>
+                            <option value="1A">1A</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="estado">Estado</label>
+                        <select id="estado" name="estado" class="form-select">
+                            <option value="Abierta">Abierta</option>
+                            <option value="Cerrada">Cerrada</option>
+                            <option value="En Construcción">En Construcción</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="region">Región</label>
+                        <select id="region" name="region" required class="form-select">
+                            <option value="">Seleccione una región</option>
+                            <option value="Metropolitana">Metropolitana</option>
+                            <option value="Cibao Nordeste">Cibao Nordeste</option>
+                            <option value="Cibao Noroeste">Cibao Noroeste</option>
+                            <option value="Cibao Norte">Cibao Norte</option>
+                            <option value="Cibao Sur">Cibao Sur</option>
+                            <option value="El Valle">El Valle</option>
+                            <option value="Enriquillo">Enriquillo</option>
+                            <option value="Higuamo">Higuamo</option>
+                            <option value="Ozama">Ozama</option>
+                            <option value="Valdesia">Valdesia</option>
+                            <option value="Yuma">Yuma</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="provincia">Provincia</label>
+                        <select id="provincia" name="provincia" required class="form-select">
+                            <option value="">Seleccione una provincia</option>
+                            <option value="Azua">Azua</option>
+                            <option value="Bahoruco">Bahoruco</option>
+                            <option value="Barahona">Barahona</option>
+                            <option value="Dajabón">Dajabón</option>
+                            <option value="Distrito Nacional">Distrito Nacional (Sede capitalina)</option>
+                            <option value="Duarte">Duarte</option>
+                            <option value="Elías Piña">Elías Piña</option>
+                            <option value="El Seibo">El Seibo</option>
+                            <option value="Espaillat">Espaillat</option>
+                            <option value="Hato Mayor">Hato Mayor</option>
+                            <option value="Hermanas Mirabal">Hermanas Mirabal</option>
+                            <option value="Independencia">Independencia</option>
+                            <option value="La Altagracia">La Altagracia</option>
+                            <option value="La Romana">La Romana</option>
+                            <option value="La Vega">La Vega</option>
+                            <option value="María Trinidad Sánchez">María Trinidad Sánchez</option>
+                            <option value="Monseñor Nouel">Monseñor Nouel</option>
+                            <option value="Monte Cristi">Monte Cristi</option>
+                            <option value="Monte Plata">Monte Plata</option>
+                            <option value="Pedernales">Pedernales</option>
+                            <option value="Peravia">Peravia</option>
+                            <option value="Puerto Plata">Puerto Plata</option>
+                            <option value="Samaná">Samaná</option>
+                            <option value="San Cristóbal">San Cristóbal</option>
+                            <option value="San José de Ocoa">San José de Ocoa</option>
+                            <option value="San Juan">San Juan</option>
+                            <option value="San Pedro de Macorís">San Pedro de Macorís</option>
+                            <option value="Sánchez Ramírez">Sánchez Ramírez</option>
+                            <option value="Santiago">Santiago</option>
+                            <option value="Santiago Rodríguez">Santiago Rodríguez</option>
+                            <option value="Santo Domingo">Santo Domingo</option>
+                            <option value="Valverde">Valverde</option>
+
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ip">Dirección IP</label>
+                        <input type="text" id="ip" name="ip" placeholder="Ej: 186.120.x.x">
+                    </div>
+                    <div class="form-group">
+                        <label for="isp">Proveedor ISP</label>
+                        <select id="isp" name="isp" class="form-select">
+                            <option value="">Seleccione un proveedor</option>
+                            <option value="Claro">Claro</option>
+                            <option value="Altice">Altice</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="latitud">Latitud</label>
+                        <input type="number" id="latitud" name="latitud" step="0.000001" required
+                            placeholder="-33.4489">
+                    </div>
+                    <div class="form-group">
+                        <label for="longitud">Longitud</label>
+                        <input type="number" id="longitud" name="longitud" step="0.000001" required
+                            placeholder="-70.6693">
+                    </div>
+                </div>
+                <div class="form-help">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10" stroke-width="2" />
+                        <path d="M12 16v-4M12 8h.01" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                    <span>Haz clic en cualquier punto del mapa para capturar las coordenadas.</span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelModal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="savePharmaBtn">Guardar Registro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Reporting Case -->
+    <div class="modal" id="caseModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Crear Caso de Mesa de Ayuda</h2>
+                <button class="close-modal" id="closeCaseModal">&times;</button>
+            </div>
+            <form id="caseForm" class="form">
+                <input type="hidden" id="casePharmaId" name="farmacia_id">
+
+                <!-- Auto-filled Info -->
+                <div
+                    style="background: rgba(19, 114, 134, 0.1); padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div><strong>Farmacia:</strong> <span id="casePharmaName"></span></div>
+                        <div><strong>Código:</strong> <span id="casePharmaCode"></span></div>
+                        <div><strong>IP:</strong> <span id="casePharmaIP"></span></div>
+                        <div><strong>Contacto:</strong> <span id="casePharmaContact"></span></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="caseTitle">Título del Caso</label>
+                    <input type="text" id="caseTitle" name="title" required
+                        placeholder="Breve descripción del problema">
+                </div>
+
+                <div class="form-group">
+                    <label for="caseErrorType">Tipo de Error</label>
+                    <select id="caseErrorType" name="error_type" required class="form-select">
+                        <option value="">Seleccione el tipo de error</option>
+                        <option value="Error en cuadre">Error en cuadre</option>
+                        <option value="Error en SQL">Error en SQL</option>
+                        <option value="Sistema Lento">Sistema Lento</option>
+                        <option value="Fallo de Conexión">Fallo de Conexión</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="caseDescription">Descripción Detallada</label>
+                    <textarea id="caseDescription" name="description" rows="4" required
+                        style="width: 100%; background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border); border-radius: 8px; padding: 10px; color: var(--text-primary);"></textarea>
+                </div>
+
+
+                <div class="modal-footer" style="flex-direction: column; gap: 10px;">
+                    <a id="mailtoBtn" href="mailto:mesadeayuda@promesecal.gob.do" class="btn btn-primary"
+                        style="width: 100%; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                            <polyline points="22,6 12,13 2,6" />
+                        </svg>
+                        Enviar Correo
+                    </a>
+                    <button type="button" class="btn btn-secondary" id="cancelCaseModal"
+                        style="width: 100%; background: transparent; border: none; opacity: 0.6;">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for About Application -->
+    <div class="modal" id="aboutModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content" style="max-width: 600px; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h2>Acerca de la Aplicación</h2>
+                <button class="close-modal" id="closeAboutModal">&times;</button>
+            </div>
+            <div style="padding: 20px; color: var(--text-primary);">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <img src="/static/logo.png" alt="Logo" style="height: 60px; margin-bottom: 10px;">
+                    <h3 style="color: var(--primary); margin-bottom: 5px;">Portal Farmacias del Pueblo</h3>
+                    <span class="badge" style="background: var(--secondary); color: white;">Versión 1.1.0</span>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 5px;">
+                        Funcionalidad</h4>
+                    <p style="font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary);">
+                        Esta plataforma permite la visualización geográfica y gestión centralizada de las Farmacias
+                        del Pueblo a nivel nacional.
+                    </p>
+                    <ul style="font-size: 0.9rem; margin-top: 10px; color: var(--text-secondary); padding-left: 20px;">
+                        <li>Geolocalización interactiva en mapa nacional.</li>
+                        <li>Gestión de inventario de red (Claro/Altice).</li>
+                        <li>Generación automática de reportes de incidencia.</li>
+                    </ul>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 5px;">
+                        📖 Manual de Uso Rápido</h4>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+                        <p><strong>1. Búsqueda:</strong> Use la barra de búsqueda superior para encontrar farmacias por
+                            nombre, código, dirección o IP.</p>
+                        <p><strong>2. Navegación en Mapa:</strong> Los marcadores en el mapa muestran la ubicación
+                            exacta de cada farmacia. Haga clic en ellos para ver detalles rápidos.</p>
+                        <p><strong>3. Gestión de Registros:</strong>
+                        <ul style="padding-left: 15px; margin-top: 5px;">
+                            <li><strong>Nueva Farmacia:</strong> Use el botón superior. Puede capturar coordenadas
+                                haciendo clic en el mapa con el formulario abierto.</li>
+                            <li><strong>Editar:</strong> Use el icono de <i>lápiz</i> en la tabla de listado.</li>
+                        </ul>
+                        </p>
+                        <p><strong>4. Reportar Incidencias:</strong> Haga clic en el icono de <i>alerta roja</i> en la
+                            tabla. Complete los detalles y use <strong>"Enviar Correo"</strong> para abrir su gestor
+                            local con los datos pre-cargados.</p>
+                        <p><strong>5. Exportar por WhatsApp:</strong> Haga clic en el icono de <i>WhatsApp</i> <span
+                                style="color: #25D366;">(verde)</span> en la tabla para compartir los datos de la
+                            farmacia y su ubicación rápidamente.</p>
+                    </div>
+                </div>
+
+                <div style="background: rgba(19, 114, 134, 0.1); padding: 15px; border-radius: 8px;">
+                    <h4 style="margin-bottom: 5px; font-size: 0.9rem;">Mesa de Ayuda</h4>
+                    <p style="font-size: 0.9rem;">
+                        Para soporte técnico, contactar a:<br>
+                        <a href="mailto:mesadeayuda@promesecal.gob.do"
+                            style="color: var(--primary); font-weight: 600; text-decoration: none;">
+                            mesadeayuda@promesecal.gob.do
+                        </a>
+                    </p>
+                </div>
+
+                <div class="modal-footer" style="margin-top: 20px; padding: 0;">
+                    <button type="button" class="btn btn-primary" id="okAboutBtn"
+                        style="width: 100%;">Entendido</button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Viewing Pharmacy Details -->
+    <div class="modal" id="viewPharmaModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>Detalles de Farmacia</h2>
+                <button class="close-modal" id="closeViewModal">&times;</button>
+            </div>
+            <div style="padding: 20px;">
+                <h3 id="viewName" style="color: var(--primary); margin-bottom: 20px; font-size: 1.5rem;"></h3>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div>
+                        <strong style="color: var(--text-secondary); font-size: 0.8rem;">CÓDIGO</strong>
+                        <div id="viewCode" style="font-size: 1rem;"></div>
+                    </div>
+                    <div>
+                        <strong style="color: var(--text-secondary); font-size: 0.8rem;">CONTACTO</strong>
+                        <div id="viewContact" style="font-size: 1rem;"></div>
+                    </div>
+                    <div>
+                        <strong style="color: var(--text-secondary); font-size: 0.8rem;">CATEGORÍA</strong>
+                        <div id="viewCategory" style="font-size: 1rem;"></div>
+                    </div>
+                    <div>
+                        <strong style="color: var(--text-secondary); font-size: 0.8rem;">ESTADO</strong>
+                        <div id="viewStatus" style="font-size: 1rem;"></div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <strong style="color: var(--text-secondary); font-size: 0.8rem;">DIRECCIÓN</strong>
+                    <div id="viewAddress" style="font-size: 1rem;"></div>
+                </div>
+
+                <div
+                    style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 10px; font-size: 0.9rem; color: var(--text-secondary);">Ubicación & Red
+                    </h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.9rem;">
+                        <div>Region: <span id="viewRegion" style="color: white; font-weight: 600;"></span></div>
+                        <div>Provincia: <span id="viewProvince" style="color: white; font-weight: 600;"></span></div>
+                        <div>ISP: <span id="viewISP" style="color: white; font-weight: 600;"></span></div>
+                        <div>IP: <span id="viewIP" style="color: white; font-weight: 600;"></span></div>
+                        <div style="grid-column: span 2;">Coordenadas: <code id="viewCoords"
+                                style="color: var(--primary);"></code></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="padding: 0;">
+                    <button type="button" class="btn btn-primary" id="okViewBtn" style="width: 100%;">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for WhatsApp Export -->
+    <div class="modal" id="whatsappModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Exportar por WhatsApp</h2>
+                <button class="close-modal" id="closeWhatsappModal">&times;</button>
+            </div>
+            <form id="whatsappForm" class="form">
+                <input type="hidden" id="waPharmaId">
+                <div class="form-group">
+                    <label for="waNumber">Número de WhatsApp</label>
+                    <input type="text" id="waNumber" placeholder="Ej: 18095550000" required>
+                    <small style="color: var(--text-secondary); margin-top: 5px;">Ingrese el número con
+                        código de país (sin +)</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelWhatsappModal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="background: #25D366;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            style="margin-right: 5px;">
+                            <path
+                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                        </svg>
+                        Enviar por WhatsApp
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+
+    <!-- Custom JS -->
+    <script src="app.js?v=21"></script>
+</body>
+
+</html>

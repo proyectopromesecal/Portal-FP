@@ -1,0 +1,54 @@
+# ========================================
+# GUÍA RÁPIDA: Comandos para Copiar y Pegar
+# ========================================
+# Contraseña SSH: Farmacia123
+# ========================================
+
+# PASO 1: Conectar al servidor
+ssh mesahector@10.70.69.37
+
+# PASO 2: Una vez conectado, ejecuta estos comandos UNO POR UNO:
+
+# Instalar unzip (pedirá contraseña sudo: Farmacia123)
+sudo apt-get install -y unzip
+
+# Ir al directorio
+cd /home/mesahector/mapa-farmacias
+
+# Descomprimir archivos
+unzip -o mapa-farmacias.zip
+
+# Dar permisos al script
+chmod +x remote_setup.sh
+
+# Ejecutar instalación
+./remote_setup.sh
+
+# PASO 3: Verificar que el servicio esté corriendo
+sudo systemctl status farmacias
+
+# PASO 4: Si no está corriendo, iniciarlo
+sudo systemctl start farmacias
+sudo systemctl enable farmacias
+
+# PASO 5: Ver logs si hay problemas
+sudo journalctl -u farmacias -n 50 --no-pager
+
+# ========================================
+# VERIFICACIÓN FINAL
+# ========================================
+
+# Ver estado del servicio
+sudo systemctl status farmacias --no-pager
+
+# Probar la aplicación
+curl http://localhost:5000
+
+# Salir del servidor
+exit
+
+# ========================================
+# DESDE TU PC: Abrir en navegador
+# ========================================
+# http://10.70.69.37:5000
+# ========================================

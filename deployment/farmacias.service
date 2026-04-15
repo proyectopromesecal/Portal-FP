@@ -1,0 +1,25 @@
+[Unit]
+Description=Gunicorn instance to serve Farmacias API
+After=network.target
+
+[Service]
+# Usuario que ejecutará el servicio (ajustar si no es www-data o root)
+User=www-data
+Group=www-data
+
+# Directorio raíz del backend
+WorkingDirectory=/var/www/portal-farmacias/backend
+
+# Variables de entorno
+Environment="PATH=/var/www/portal-farmacias/venv/bin"
+EnvironmentFile=-/var/www/portal-farmacias/.env
+
+# Comando de ejecución
+# Se asume que el venv está en /var/www/portal-farmacias/venv
+ExecStart=/var/www/portal-farmacias/venv/bin/gunicorn -w 4 -k uvicorn.workers.UvicornWorker main:app --bind 0.0.0.0:8000
+
+# Reinicio automático en caso de fallo
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
